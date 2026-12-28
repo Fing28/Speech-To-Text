@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nói thành chữ</title>
+<style>
+  :root { --nen:#eef4f3; --giay:#fff; --chu:#14312f; --nhan:#0f766e; color-scheme:light dark; }
+  @media (prefers-color-scheme:dark) { :root { --nen:#102321; --giay:#183330; --chu:#e6f2f0; --nhan:#2a9d93; } }
+  body { margin:0; background:var(--nen); color:var(--chu); font:18px/1.6 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:640px; margin:auto; padding:32px 16px; }
+  textarea { box-sizing:border-box; width:100%; min-height:220px; padding:16px; font:inherit;
+             color:inherit; background:var(--giay); border:2px solid var(--nhan); border-radius:8px; }
+  button { font:inherit; padding:10px 18px; margin:8px 8px 0 0; border:0; border-radius:8px;
+           background:var(--nhan); color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nói thành chữ</h1>
+  <p id="trangThai" role="status">Bấm “Bắt đầu nói” và cho phép dùng micro.</p>
+  <textarea id="vanBan" aria-label="Văn bản"></textarea>
+  <button id="noi">Bắt đầu nói</button>
+  <button id="sua">Sửa từ vựng</button>
+
+<script>
+const $ = id => document.getElementById(id);
+const Nhan = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// Nói thành chữ (chạy tốt trên Chrome, Edge)
+if (!Nhan) {
+  $("noi").disabled = true;
+  $("trangThai").textContent = "Trình duyệt này không hỗ trợ. Hãy dùng Chrome hoặc Edge.";
+} else {
+  const may = new Nhan();
+  may.lang = "vi-VN";
+  may.continuous = true;
+  let dangNghe = false;
+
+  $("noi").onclick = () => dangNghe ? may.stop() : may.start();
+  may.onstart = () => { dangNghe = true; $("noi").textContent = "Dừng"; $("trangThai").textContent = "Đang nghe…"; };
+  may.onend = () => { dangNghe = false; $("noi").textContent = "Bắt đầu nói"; };
+  may.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++)
+      $("vanBan").value += e.results[i][0].transcript + " ";
+  };
+  may.onerror = e => $("trangThai").textContent = "Không ghi được giọng nói (" + e.error + "). Kiểm tra quyền micro.";
+}
+
+// Sửa lỗi từ vựng: bản giả lập. Sau này thay bằng lời gọi tới backend có AI.
+const tuSai = { "sử lý": "xử lý", "bổ xung": "bổ sung", "chuẩn đoán": "chẩn đoán" };
+$("sua").onclick = () => {
+  let t = $("vanBan").value;
+  for (const [sai, dung] of Object.entries(tuSai)) t = t.replaceAll(sai, dung);
+  $("vanBan").value = t;
+  $("trangThai").textContent = "Đã sửa theo danh sách từ mẫu.";
+};
+</script>
+</main>
+</body>
+</html>
