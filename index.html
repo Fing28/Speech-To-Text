@@ -5,23 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nói thành chữ</title>
 <style>
-  :root { --nen:#eef4f3; --giay:#fff; --chu:#14312f; --nhan:#0f766e; color-scheme:light dark; }
-  @media (prefers-color-scheme:dark) { :root { --nen:#102321; --giay:#183330; --chu:#e6f2f0; --nhan:#2a9d93; } }
-  body { margin:0; background:var(--nen); color:var(--chu); font:18px/1.6 "Segoe UI",system-ui,sans-serif; }
-  main { max-width:640px; margin:auto; padding:32px 16px; }
-  textarea { box-sizing:border-box; width:100%; min-height:220px; padding:16px; font:inherit;
-             color:inherit; background:var(--giay); border:2px solid var(--nhan); border-radius:8px; }
-  button { font:inherit; padding:10px 18px; margin:8px 8px 0 0; border:0; border-radius:8px;
-           background:var(--nhan); color:#fff; cursor:pointer; }
+  body { margin:0; font-family:system-ui,sans-serif; color:#222; background:#fff; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:24px;
+         padding:12px 24px; border-bottom:2px solid #222; }
+nav { display:flex; gap:12px; }
+.logo { margin-left:auto; border:2px solid #222; border-radius:8px; padding:10px; }
+main { max-width:700px; padding:32px 40px; }
+h1 { display:inline-block; font-size:20px; font-weight:400;
+     border:2px solid #222; border-radius:10px; padding:10px 50px; }
+textarea { display:block; box-sizing:border-box; width:100%; height:160px;
+           padding:10px; font:inherit; border:2px solid #222; border-radius:16px; }
+button { font:inherit; color:#222; background:#fff; border:2px solid #222;
+         border-radius:8px; padding:8px 20px; cursor:pointer; }
+.account { border-radius:50%; }
+main button { margin:16px 16px 0 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1>SPEECH-TO-TEXT MODEL</h1>
-  <p id="trangThai" role="status">Bấm “Bắt đầu nói” và cho phép dùng micro.</p>
-  <textarea id="vanBan" aria-label="Văn bản"></textarea>
-  <button id="noi">Bắt đầu nói</button>
-  <button id="sua">Sửa từ vựng</button>
+  <header>
+    <button class="account">account</button>
+    <nav>
+      <button>Lessons</button>
+      <button>Practice</button>
+      <button>Results</button>
+    </nav>
+    <div class="logo">logo</div>
+  </header>
+  <main>
+    <h1>SPEECH-TO-TEXT MODEL</h1>
+    <p id="trangThai" role="status">Click “Start” and allow the micro to speak.</p>
+    <textarea id="vanBan" aria-label="Your speech" placeholder="Your speech appears here"></textarea>
+    <button id="noi">START</button>
+    <button id="sua">CHECK THE WORDS</button>
 
 <script>
 const $ = id => document.getElementById(id);
