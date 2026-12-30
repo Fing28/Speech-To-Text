@@ -25,7 +25,7 @@
   textarea { box-sizing:border-box; width:100%; height:200px; padding:16px; font:inherit;
              background:var(--giay); color:#2a2118; border:0; border-radius:5px;
              box-shadow:0 0 32px rgba(255,199,102,.5); }
-  button { font:inherit; padding:6px 18px; cursor:wait; color:var(--tuyet);
+  button { font:inherit; padding:6px 18px; cursor:pointer; color:var(--tuyet);
            background:transparent; border:1px solid #8ea3c9; border-radius:6px; }
   main button { margin:20px 8px 0; font-weight:700; background:var(--den); color:#2a1a00; border:0; }
   button:focus-visible { outline:3px solid var(--den); }
@@ -53,7 +53,7 @@ if (!Nhan) {
   $("trangThai").textContent = "Please use Chrome or Edge.";
 } else {
   const may = new Nhan();
-  may.lang = "vi-VN"; // đổi thành "en-US" nếu luyện tiếng Anh
+  may.lang = "en-GB"; // đổi thành "en-US" nếu luyện tiếng Anh
   may.continuous = true;
   let dangNghe = false;
   $("noi").onclick = () => dangNghe ? may.stop() : may.start();
@@ -66,7 +66,7 @@ if (!Nhan) {
    may.onerror = e => $("trangThai").textContent = "Could not record (" + e.error + "). Check microphone permission.";
 }
 // Bản giả lập, chưa phải AI
-const tuSai = { "sử lý": "xử lý", "bổ xung": "bổ sung", "chuẩn đoán": "chẩn đoán" };
+const tuSai = { "permision": "permission", "inteligent": "intelligent", "lern": "learn" };
 $("sua").onclick = () => {
   let t = $("vanBan").value;
   for (const [sai, dung] of Object.entries(tuSai)) t = t.replaceAll(sai, dung);
