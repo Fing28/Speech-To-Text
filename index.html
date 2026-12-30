@@ -1,77 +1,78 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nói thành chữ</title>
+<title>MAGIC SPEAKER HALL</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; font-family:system-ui,sans-serif; color:#222; background:#fff; }
-header { display:flex; flex-wrap:wrap; align-items:center; gap:24px;
-         padding:12px 24px; border-bottom:2px solid #222; }
-nav { display:flex; gap:12px; }
-.logo { margin-left:auto; border:2px solid #222; border-radius:8px; padding:10px; }
-main { max-width:700px; padding:32px 40px; }
-h1 { display:inline-block; font-size:20px; font-weight:400;
-     border:2px solid #222; border-radius:10px; padding:10px 50px; }
-textarea { display:block; box-sizing:border-box; width:100%; height:160px;
-           padding:10px; font:inherit; border:2px solid #222; border-radius:16px; }
-button { font:inherit; color:#222; background:#fff; border:2px solid #222;
-         border-radius:8px; padding:8px 20px; cursor:pointer; }
-.account { border-radius:50%; }
-main button { margin:16px 16px 0 0; }
+  :root { --dem:#14213d; --tuyet:#eef5ff; --da:#2b3a5c; --den:#ffc766; --giay:#f7f1e1; }
+  body { margin:0; min-height:100vh; color:var(--tuyet); font:20px/1.5 "Cormorant Garamond",Georgia,serif;
+         background:linear-gradient(#0b1430,var(--dem) 55%,#48638f,var(--tuyet)) fixed; }
+ .tuyetroi { position:fixed; inset:0; pointer-events:none; opacity:.7;
+             background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent),
+               radial-gradient(3px 3px at 110px 90px,#fff 50%,transparent),
+               radial-gradient(1px 1px at 70px 150px,#fff 50%,transparent);
+             background-size:170px 190px,230px 250px,130px 170px; animation:roi 18s linear infinite; }
+  @keyframes roi { to { background-position:0 570px,0 750px,0 510px; } }
+  @media (prefers-reduced-motion:reduce) { .tuyetroi { animation:none; } }
+  header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 24px;
+           background:var(--da); border-bottom:4px solid var(--tuyet); position:relative; }
+  .logo { margin-left:auto; font-weight:700; color:var(--den); }
+  main { position:relative; max-width:640px; margin:40px auto; padding:48px 24px 32px; text-align:center;
+         background:var(--da); border:2px solid #8ea3c9; border-radius:320px 320px 12px 12px; }
+  h1 { margin:40px 0 8px; font-size:2.2rem; }
+  textarea { box-sizing:border-box; width:100%; height:200px; padding:16px; font:inherit;
+             background:var(--giay); color:#2a2118; border:0; border-radius:5px;
+             box-shadow:0 0 32px rgba(255,199,102,.5); }
+  button { font:inherit; padding:6px 18px; cursor:wait; color:var(--tuyet);
+           background:transparent; border:1px solid #8ea3c9; border-radius:6px; }
+  main button { margin:20px 8px 0; font-weight:700; background:var(--den); color:#2a1a00; border:0; }
+  button:focus-visible { outline:3px solid var(--den); }
+  @media (max-width:600px) { main { margin:24px 12px; border-radius:120px 120px 12px 12px; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <button class="account">account</button>
-    <nav>
-      <button>Lessons</button>
-      <button>Practice</button>
-      <button>Results</button>
-    </nav>
-    <div class="logo">logo</div>
-  </header>
+<div class="tuyetroi" aria-hidden="true"></div>
+<header>
+  <button>Account</button><button>Lessons</button><button>Practice</button><button>Results</button>
+  <div class="logo">❄MAGIC SPEAKER HALL❄</div>
+</header>
   <main>
-    <h1>SPEECH-TO-TEXT MODEL</h1>
-    <p id="trangThai" role="status">Click “Start” and allow the micro to speak.</p>
-    <textarea id="vanBan" aria-label="Your speech" placeholder="Your speech appears here"></textarea>
-    <button id="noi">START</button>
-    <button id="sua">CHECK THE WORDS</button>
-
+    <h1>SPEECH-TO-TEXT AREA</h1>
+    <p id="trangThai" role="status">Click "Start" and allow your microphone to speak.</p>
+    <textarea id="vanBan" aria-label="Your speech" placeholder="Your words appear here..."></textarea>
+    <button id="noi">Start</button>
+    <button id="sua">Check errors</button>
+</main>
 <script>
 const $ = id => document.getElementById(id);
 const Nhan = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-// Nói thành chữ (chạy tốt trên Chrome, Edge)
 if (!Nhan) {
   $("noi").disabled = true;
-  $("trangThai").textContent = "Trình duyệt này không hỗ trợ. Hãy dùng Chrome hoặc Edge.";
+  $("trangThai").textContent = "Please use Chrome or Edge.";
 } else {
   const may = new Nhan();
-  may.lang = "vi-VN";
+  may.lang = "vi-VN"; // đổi thành "en-US" nếu luyện tiếng Anh
   may.continuous = true;
   let dangNghe = false;
-
   $("noi").onclick = () => dangNghe ? may.stop() : may.start();
-  may.onstart = () => { dangNghe = true; $("noi").textContent = "Dừng"; $("trangThai").textContent = "Đang nghe…"; };
-  may.onend = () => { dangNghe = false; $("noi").textContent = "Bắt đầu nói"; };
+  may.onstart = () => { dangNghe = true; $("noi").textContent = "Stop"; $("trangThai").textContent = "Listening…"; };
+  may.onend = () => { dangNghe = false; $("noi").textContent = "Start"; };
   may.onresult = e => {
     for (let i = e.resultIndex; i < e.results.length; i++)
       $("vanBan").value += e.results[i][0].transcript + " ";
   };
-  may.onerror = e => $("trangThai").textContent = "Không ghi được giọng nói (" + e.error + "). Kiểm tra quyền micro.";
+   may.onerror = e => $("trangThai").textContent = "Could not record (" + e.error + "). Check microphone permission.";
 }
-
-// Sửa lỗi từ vựng: bản giả lập. Sau này thay bằng lời gọi tới backend có AI.
+// Bản giả lập, chưa phải AI
 const tuSai = { "sử lý": "xử lý", "bổ xung": "bổ sung", "chuẩn đoán": "chẩn đoán" };
 $("sua").onclick = () => {
   let t = $("vanBan").value;
   for (const [sai, dung] of Object.entries(tuSai)) t = t.replaceAll(sai, dung);
   $("vanBan").value = t;
-  $("trangThai").textContent = "Đã sửa theo danh sách từ mẫu.";
+  $("trangThai").textContent = "Checked against the sample word list.";
 };
 </script>
-</main>
 </body>
 </html>
