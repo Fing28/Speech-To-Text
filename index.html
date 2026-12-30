@@ -28,6 +28,15 @@
   button { font:inherit; padding:6px 18px; cursor:pointer; color:var(--tuyet);
            background:transparent; border:1px solid #8ea3c9; border-radius:6px; }
   main button { margin:20px 8px 0; font-weight:700; background:var(--den); color:#2a1a00; border:0; }
+   #banSua { background:var(--giay); color:#2a2118; border-radius:8px; padding:16px; margin:12px 0 0;
+            text-align:left; white-space:pre-wrap; }
+  #banSua { color:var(--da); }
+  #banSua strong { font-weight:700; text-decoration:underline; }
+  .muiten { font-size:2rem; color:var(--den); }
+  dialog { background:var(--da); color:var(--tuyet); border:2px solid #8ea3c9; border-radius:16px; width:min(320px,85vw); }
+  dialog::backdrop { background:rgba(5,10,25,.7); }
+  dialog input { display:block; box-sizing:border-box; width:100%; font:inherit; padding:6px; margin-bottom:12px;
+                 background:var(--giay); border:0; border-radius:6px; }
   button:focus-visible { outline:3px solid var(--den); }
   @media (max-width:600px) { main { margin:24px 12px; border-radius:120px 120px 12px 12px; } }
 </style>
@@ -44,7 +53,18 @@
     <textarea id="vanBan" aria-label="Your speech" placeholder="Your words appear here..."></textarea>
     <button id="noi">Start</button>
     <button id="sua">Check errors</button>
+    <div id="ketQua" aria-live="polite" hidden><div class="muiten">↓</div><p id="banSua"></p></div>
 </main>
+<dialog id="khung">
+  <form id="mau" method="dialog">
+    <h2>Sign up</h2>
+    <label>User name <input id="ten" required maxlength="20" autocomplete="off"></label>
+    <label>Password <input id="matKhau" type="password" required minlength="6" autocomplete="new-password"></label>
+    <p><small>Demo only: do not use a real password.</small></p>
+    <button>Create account</button>
+    <button type="button" id="dong">Close</button>
+  </form>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
 const Nhan = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -68,10 +88,30 @@ if (!Nhan) {
 // Bản giả lập, chưa phải AI
 const tuSai = { "permision": "permission", "inteligent": "intelligent", "lern": "learn" };
 $("sua").onclick = () => {
-  let t = $("vanBan").value;
-  for (const [sai, dung] of Object.entries(tuSai)) t = t.replaceAll(sai, dung);
-  $("vanBan").value = t;
-  $("trangThai").textContent = "Checked against the sample word list.";
+ const t = $("vanBan").value.normalize("NFC");
+  const phan = t.split(mauSai); // vị trí lẻ là từ sai
+  $("banSua").replaceChildren();
+  phan.forEach((p, i) => {
+    if (i % 2 === 0) { $("banSua").append(p); return; }
+    let dung = tuSai[p.toLowerCase()];
+    if (p[0] !== p[0].toLowerCase()) dung = dung[0].toUpperCase() + dung.slice(1);
+    const dam = document.createElement("strong");
+    dam.textContent = dung;
+    $("banSua").append(dam);
+  });
+  $("ketQua").hidden = !t.trim();
+  $("trangThai").textContent = phan.length > 1
+    ? "Corrected words are shown in bold."
+    : "No errors found in the sample word list.";
+};
+$("vanBan").oninput = () => $("ketQua").hidden = true; // sửa ô gốc thì ẩn bản cũ
+// Đăng ký (bản giả lập: chỉ hiện tên, KHÔNG lưu mật khẩu)
+$("account").onclick = () => $("khung").showModal();
+$("dong").onclick = () => $("khung").close();
+$("mau").onsubmit = () => {
+  const ten = $("ten").value.trim();
+  if (ten) $("account").textContent = ten;
+  $("matKhau").value = "";
 };
 </script>
 </body>
