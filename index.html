@@ -87,6 +87,7 @@ if (!Nhan) {
 }
 // Bản giả lập, chưa phải AI
 const tuSai = { "permision": "permission", "inteligent": "intelligent", "lern": "learn" };
+const mauSai = new RegExp("(" + Object.keys(tuSai).join("|") + ")", "i");
 $("sua").onclick = () => {
  const t = $("vanBan").value.normalize("NFC");
   const phan = t.split(mauSai); // vị trí lẻ là từ sai
